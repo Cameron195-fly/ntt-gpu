@@ -134,7 +134,6 @@ __host__ __device__ inline u32 modinv_u32_2pow32(u32 a) {
     return x;
 }
 
-/* 修正：使用 __uint128_t 避免 u64 溢出，且用 x + m 而非 x - m */
 __host__ __device__ inline u32 mont_mul_u32(u32 a, u32 b, u32 p, u32 p_inv) {
     u64 x = (u64)a * b;
     u32 q = (u32)x * p_inv;
@@ -145,7 +144,6 @@ __host__ __device__ inline u32 mont_mul_u32(u32 a, u32 b, u32 p, u32 p_inv) {
     return t;
 }
 
-/* 修正：处理 x < m 的下溢情况 */
 __host__ __device__ inline u32 barrett_mul_u32(u32 a, u32 b, u32 p, u64 br) {
     u64 x = (u64)a * b;
     u64 t = (u128)x * br >> 64;
@@ -163,7 +161,7 @@ __host__ __device__ inline u32 barrett_mul_u32(u32 a, u32 b, u32 p, u64 br) {
 /* ============================================================================
    GPU Kernels
    ============================================================================ */
-/* 修正：使用 unsigned int 避免符号位问题 */
+
 __device__ inline unsigned int my_brev(unsigned int x) {
     x = ((x >> 1) & 0x55555555U) | ((x & 0x55555555U) << 1);
     x = ((x >> 2) & 0x33333333U) | ((x & 0x33333333U) << 2);
